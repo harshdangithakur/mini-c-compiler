@@ -1,8 +1,15 @@
-#include <bits/stdc++.h>
-using namespace std;
+#include <iostream>
+#include "lexer.h"
 
-int main(){
-    cout << "Welcome to MINI-C-COMPILER \n";
+int main() {
+    std::string source = "let age = 21 + 5;";
+
+    std::vector<Token> tokens = tokenize(source);
+
+    for (const Token& token : tokens) {
+        std::cout << tokenTypeName(token.type)
+                  << " : " << token.value << '\n';
+    }
+
     return 0;
-
 }
