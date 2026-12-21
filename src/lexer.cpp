@@ -51,6 +51,8 @@ std::vector<Token> tokenize(const std::string& source) {
                 case '/': tokens.push_back({TokenType::DIVIDE, "/"}); break;
                 case '=': tokens.push_back({TokenType::EQUAL, "="}); break;
                 case ';': tokens.push_back({TokenType::SEMICOLON, ";"}); break;
+                case '(': tokens.push_back({TokenType::LEFT_PAREN, "("}); break;
+                case ')': tokens.push_back({TokenType::RIGHT_PAREN,")"}); break;
                 default: throw std::runtime_error("Invalid character");
             }
 
@@ -75,6 +77,8 @@ std::string tokenTypeName(TokenType type) {
         case TokenType::EQUAL: return "EQUAL";
         case TokenType::SEMICOLON: return "SEMICOLON";
         case TokenType::PRINT: return "PRINT";
+        case TokenType::LEFT_PAREN: return "LEFT_PAREN";
+        case TokenType::RIGHT_PAREN: return "RIGHT_PAREN";
         case TokenType::END_OF_FILE: return "END_OF_FILE";
     }
 

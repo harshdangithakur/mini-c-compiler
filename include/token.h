@@ -15,6 +15,8 @@ enum class TokenType {
     EQUAL,
     SEMICOLON,
     PRINT,
+    LEFT_PAREN,
+    RIGHT_PAREN,
     END_OF_FILE
 };
 
