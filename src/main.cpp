@@ -1,14 +1,31 @@
+
 #include <iostream>
 #include "lexer.h"
+#include "parser.h"
+#include "ast.h"
 
 int main() {
-    std::string source = "print((10 + 5) * 2);";
 
+    std::string source = R"(
+    let result = (10 + 5) * 2;
+    print(result);
+)";
+
+    // Step 1: Convert source code into tokens.
     std::vector<Token> tokens = tokenize(source);
 
-    for (const Token& token : tokens) {
-        std::cout << tokenTypeName(token.type)
-                  << " : " << token.value << '\n';
+    // Step 2: Create the parser and parse the complete program.
+    Parser parser(tokens);
+    auto statements = parser.parseProgram();
+
+    std::cout << "Parsing successful!\n";
+    std::cout << "Total statements: " << statements.size() << '\n';
+
+    // Step 3: Display the Abstract Syntax Tree.
+    std::cout << "\n===== ABSTRACT SYNTAX TREE =====\n";
+
+    for (const auto& stmt : statements) {
+        printStatement(stmt.get());
     }
 
     return 0;
