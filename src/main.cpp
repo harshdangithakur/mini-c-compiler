@@ -3,12 +3,13 @@
 #include "lexer.h"
 #include "parser.h"
 #include "ast.h"
+#include "semantic.h"
 
 int main() {
 
     std::string source = R"(
-    let result = (10 + 5) * 2;
-    print(result);
+    let age = 21;
+    let age = 30;
 )";
 
     // Step 1: Convert source code into tokens.
@@ -17,6 +18,11 @@ int main() {
     // Step 2: Create the parser and parse the complete program.
     Parser parser(tokens);
     auto statements = parser.parseProgram();
+
+    SemanticAnalyzer analyzer;
+    analyzer.analyze(statements);
+
+    std::cout << "Semantic analysis successful!\n";
 
     std::cout << "Parsing successful!\n";
     std::cout << "Total statements: " << statements.size() << '\n';
