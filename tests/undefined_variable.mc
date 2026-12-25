@@ -1,1 +1,2 @@
-print(age);
+let age = 21;
+print(salary);

@@ -19,6 +19,9 @@ struct Expr {
     // Child expressions used by binary operations.
     std::unique_ptr<Expr> left;
     std::unique_ptr<Expr> right;
+
+    int column = 1;
+    int line = 1;
 };
 
 //Recognize staements
@@ -31,6 +34,9 @@ struct Stmt {
     StmtType type;
     std::string name;
     std::unique_ptr<Expr> expression;
+
+    int line = 1;
+    int column = 1;
 };
 
 void printExpression(const Expr* expr, int indent = 0);

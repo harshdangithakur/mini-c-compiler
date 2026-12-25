@@ -1,3 +1,2 @@
-let age = 21;
+let age = 10 + ;
 print(age);
-@

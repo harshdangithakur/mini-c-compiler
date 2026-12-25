@@ -2,6 +2,7 @@
 #include "parser.h"
 #include <stdexcept>
 #include <utility>
+#include <string>
 
 Parser::Parser(const std::vector<Token>& tokens)
     : tokens(tokens) {}
@@ -29,36 +30,44 @@ const Token& Parser::consume(TokenType type, const std::string& message) {
         return advance();
     }
 
-    throw std::runtime_error(message);
+    throw std::runtime_error(
+        "Syntax Error at line " + std::to_string(peek().line) +
+        ", column " + std::to_string(peek().column) + ": " + message
+    );
 }
 
-//PARSE FACTOR IMPLEMENTATION
+
+// PARSE FACTOR IMPLEMENTATION
 std::unique_ptr<Expr> Parser::parseFactor() {
-    
-    //Numbers are lead node in AST
+
+    // Number literal
     if (check(TokenType::NUMBER)) {
         Token token = advance();
 
         auto expr = std::make_unique<Expr>();
         expr->type = ExprType::NUMBER;
         expr->value = token.value;
+        expr->line = token.line;
+        expr->column = token.column;
 
         return expr;
     }
 
-    //Identifiers become Variable-Reference nodes.
+    // Variable reference
     if (check(TokenType::IDENTIFIER)) {
         Token token = advance();
 
         auto expr = std::make_unique<Expr>();
         expr->type = ExprType::VARIABLE;
         expr->value = token.value;
+        expr->line = token.line;
+        expr->column = token.column;
 
         return expr;
     }
 
-
-     if (check(TokenType::LEFT_PAREN)) {
+    // Parenthesized expression
+    if (check(TokenType::LEFT_PAREN)) {
         advance();
 
         auto expr = parseExpression();
@@ -68,14 +77,18 @@ std::unique_ptr<Expr> Parser::parseFactor() {
         return expr;
     }
 
-    throw std::runtime_error("Expected a number, variable, or '('");
+    throw std::runtime_error(
+        "Syntax Error at line " + std::to_string(peek().line) +
+        ", column " + std::to_string(peek().column) +
+        ": Expected a number, variable, or '('"
+    );
 }
 
 
-//PARSE TERM IMPLEMENTATION
+// PARSE TERM IMPLEMENTATION
 std::unique_ptr<Expr> Parser::parseTerm() {
 
-    auto expr = parseFactor(); //does not need args encapsulation
+    auto expr = parseFactor();
 
     while (check(TokenType::MULTIPLY) ||
            check(TokenType::DIVIDE)) {
@@ -87,7 +100,9 @@ std::unique_ptr<Expr> Parser::parseTerm() {
         auto binary = std::make_unique<Expr>();
         binary->type = ExprType::BINARY;
         binary->value = op.value;
-        binary->left = std::move(expr); //transfer ownership from exp 
+        binary->line = op.line;
+        binary->column = op.column;
+        binary->left = std::move(expr);
         binary->right = std::move(right);
 
         expr = std::move(binary);
@@ -97,10 +112,10 @@ std::unique_ptr<Expr> Parser::parseTerm() {
 }
 
 
-//PARSE EXPRESSION IMPLEMENTATION
+// PARSE EXPRESSION IMPLEMENTATION
 std::unique_ptr<Expr> Parser::parseExpression() {
 
-    auto expr = parseTerm();  //it calls parse term to create 
+    auto expr = parseTerm();
 
     while (check(TokenType::PLUS) ||
            check(TokenType::MINUS)) {
@@ -112,6 +127,8 @@ std::unique_ptr<Expr> Parser::parseExpression() {
         auto binary = std::make_unique<Expr>();
         binary->type = ExprType::BINARY;
         binary->value = op.value;
+        binary->line = op.line;
+        binary->column = op.column;
         binary->left = std::move(expr);
         binary->right = std::move(right);
 
@@ -121,7 +138,8 @@ std::unique_ptr<Expr> Parser::parseExpression() {
     return expr;
 }
 
-//Declaration checking let identifier = exp;
+
+// VARIABLE DECLARATION
 std::unique_ptr<Stmt> Parser::parseDeclaration() {
 
     consume(TokenType::LET, "Expected 'let'");
@@ -139,12 +157,15 @@ std::unique_ptr<Stmt> Parser::parseDeclaration() {
 
     stmt->type = StmtType::DECLARATION;
     stmt->name = name.value;
+    stmt->line = name.line;
+    stmt->column = name.column;
     stmt->expression = std::move(expr);
 
     return stmt;
 }
 
-//check print stament print(exp);
+
+// PRINT STATEMENT
 std::unique_ptr<Stmt> Parser::parsePrintStatement() {
 
     consume(TokenType::PRINT, "Expected 'print'");
@@ -165,7 +186,8 @@ std::unique_ptr<Stmt> Parser::parsePrintStatement() {
     return stmt;
 }
 
-//checks which one to run
+
+// CHECK WHICH STATEMENT TO PARSE
 std::unique_ptr<Stmt> Parser::parseStatement() {
 
     if (check(TokenType::LET)) {
@@ -176,10 +198,15 @@ std::unique_ptr<Stmt> Parser::parseStatement() {
         return parsePrintStatement();
     }
 
-    throw std::runtime_error("Expected a declaration or print statement");
+    throw std::runtime_error(
+        "Syntax Error at line " + std::to_string(peek().line) +
+        ", column " + std::to_string(peek().column) +
+        ": Expected a declaration or print statement"
+    );
 }
 
-//parse multiple statements
+
+// PARSE MULTIPLE STATEMENTS
 std::vector<std::unique_ptr<Stmt>> Parser::parseProgram() {
 
     std::vector<std::unique_ptr<Stmt>> statements;
