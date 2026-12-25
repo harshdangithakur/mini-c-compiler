@@ -23,6 +23,8 @@ enum class TokenType {
 struct Token {
     TokenType type;
     std::string value;
+    int line = 1;
+    int column = 1;
 };
 
 #endif

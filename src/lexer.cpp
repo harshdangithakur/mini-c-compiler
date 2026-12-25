@@ -1,15 +1,28 @@
 #include "lexer.h"
 #include <cctype>
 #include <stdexcept>
+#include <string>
 
 std::vector<Token> tokenize(const std::string& source) {
     std::vector<Token> tokens;
+
     int i = 0;
+    int line = 1;
+    int column = 1;
 
     while (i < source.size()) {
         char c = source[i];
 
-        if (std::isspace(static_cast<unsigned char>(c))) {
+        int startLine = line;
+        int startColumn = column;
+
+        if (c == '\n') {
+            line++;
+            column = 1;
+            i++;
+        }
+        else if (std::isspace(static_cast<unsigned char>(c))) {
+            column++;
             i++;
         }
         else if (std::isdigit(static_cast<unsigned char>(c))) {
@@ -19,9 +32,12 @@ std::vector<Token> tokenize(const std::string& source) {
                    std::isdigit(static_cast<unsigned char>(source[i]))) {
                 number += source[i];
                 i++;
+                column++;
             }
 
-            tokens.push_back({TokenType::NUMBER, number});
+            tokens.push_back({
+                TokenType::NUMBER, number, startLine, startColumn
+            });
         }
         else if (std::isalpha(static_cast<unsigned char>(c)) || c == '_') {
             std::string word;
@@ -31,36 +47,58 @@ std::vector<Token> tokenize(const std::string& source) {
                     source[i] == '_')) {
                 word += source[i];
                 i++;
+                column++;
             }
 
             if (word == "let") {
-                tokens.push_back({TokenType::LET, word});
+                tokens.push_back({
+                    TokenType::LET, word, startLine, startColumn
+                });
             }
             else if (word == "print") {
-                tokens.push_back({TokenType::PRINT, word});
+                tokens.push_back({
+                    TokenType::PRINT, word, startLine, startColumn
+                });
             }
             else {
-                tokens.push_back({TokenType::IDENTIFIER, word});
+                tokens.push_back({
+                    TokenType::IDENTIFIER, word, startLine, startColumn
+                });
             }
         }
         else {
+            TokenType type;
+
             switch (c) {
-                case '+': tokens.push_back({TokenType::PLUS, "+"}); break;
-                case '-': tokens.push_back({TokenType::MINUS, "-"}); break;
-                case '*': tokens.push_back({TokenType::MULTIPLY, "*"}); break;
-                case '/': tokens.push_back({TokenType::DIVIDE, "/"}); break;
-                case '=': tokens.push_back({TokenType::EQUAL, "="}); break;
-                case ';': tokens.push_back({TokenType::SEMICOLON, ";"}); break;
-                case '(': tokens.push_back({TokenType::LEFT_PAREN, "("}); break;
-                case ')': tokens.push_back({TokenType::RIGHT_PAREN,")"}); break;
-                default: throw std::runtime_error("Invalid character");
+                case '+': type = TokenType::PLUS; break;
+                case '-': type = TokenType::MINUS; break;
+                case '*': type = TokenType::MULTIPLY; break;
+                case '/': type = TokenType::DIVIDE; break;
+                case '=': type = TokenType::EQUAL; break;
+                case ';': type = TokenType::SEMICOLON; break;
+                case '(': type = TokenType::LEFT_PAREN; break;
+                case ')': type = TokenType::RIGHT_PAREN; break;
+
+                default:
+                    throw std::runtime_error(
+                        "Line " + std::to_string(line) +
+                        ", Column " + std::to_string(column) +
+                        ": Invalid character '" + c + "'"
+                    );
             }
 
+            tokens.push_back({
+                type, std::string(1, c), startLine, startColumn
+            });
+
             i++;
+            column++;
         }
     }
 
-    tokens.push_back({TokenType::END_OF_FILE, ""});
+    tokens.push_back({
+        TokenType::END_OF_FILE, "", line, column
+    });
 
     return tokens;
 }
