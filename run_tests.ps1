@@ -9,13 +9,13 @@ $tests = @(
     @{
         Name = "Undefined variable"
         File = "tests/undefined_variable.mc"
-        Expected = "Error: Undefined variable: age"
+        Expected = "Error: Semantic Error at line 2, column 7: Undefined variable: salary"
         ShouldFail = $true
     },
     @{
         Name = "Duplicate variable"
         File = "tests/duplicate_variable.mc"
-        Expected = "Error: Duplicate variable: age"
+        Expected = "Error: Semantic Error at line 2, column 5: Duplicate variable: age"
         ShouldFail = $true
     },
     @{

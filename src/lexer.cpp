@@ -55,10 +55,17 @@ std::vector<Token> tokenize(const std::string& source) {
                     TokenType::LET, word, startLine, startColumn
                 });
             }
+    
             else if (word == "print") {
                 tokens.push_back({
                     TokenType::PRINT, word, startLine, startColumn
                 });
+            }
+            else if(word == "true") {
+                tokens.push_back({TokenType::TRUE, word, startLine, startColumn});
+            }
+            else if(word == "false"){
+                tokens.push_back({TokenType::FALSE, word, startLine, startColumn});
             }
             else {
                 tokens.push_back({
@@ -68,16 +75,73 @@ std::vector<Token> tokenize(const std::string& source) {
         }
         else {
             TokenType type;
+            std::string value(1,c);
 
             switch (c) {
                 case '+': type = TokenType::PLUS; break;
                 case '-': type = TokenType::MINUS; break;
                 case '*': type = TokenType::MULTIPLY; break;
                 case '/': type = TokenType::DIVIDE; break;
-                case '=': type = TokenType::EQUAL; break;
                 case ';': type = TokenType::SEMICOLON; break;
                 case '(': type = TokenType::LEFT_PAREN; break;
                 case ')': type = TokenType::RIGHT_PAREN; break;
+
+                case '=':
+                    if(i + 1 < source.size() && source[i+1] == '='){
+                        type = TokenType::EQUAL_EQUAL;
+                        value = "==";
+                        i++;
+                        column++;
+                    }
+                    else{
+                        type = TokenType::EQUAL;
+                    }
+                        break;
+                    
+                case '<':
+                    if(i + 1 < source.size() && source[i+1] == '='){
+                        type = TokenType::LESS_EQUAL;
+                        value = "<=";
+                        i++;
+                        column++;
+                    }
+                    else{
+                        type = TokenType::LESS;
+                    }
+                        break;
+                    
+                case '>':
+                    if(i + 1 < source.size() && source[i+1] == '='){
+                        type = TokenType::GREATER_EQUAL;
+                        value = ">=";
+                        i++;
+                        column++;
+                    }
+                    else{
+                        type = TokenType::GREATER;
+                    }
+                        break;
+
+                    
+                case '!':
+                    if(i + 1 < source.size() && source[i+1] == '='){
+                        type = TokenType::NOT_EQUAL;
+                        value = "!=";
+                        i++;
+                        column++;
+                    }
+                    else{
+                        type = TokenType::LOGICAL_NOT;
+                    }
+                        break;
+                    
+                case '&':
+                    if(i + 1 < source.size() && source[i+1] == '&'){
+                        type = TokenType::LOGICAL_AND;
+                        value = "&&";
+                        i++;
+                    }
+                    
 
                 default:
                     throw std::runtime_error(
